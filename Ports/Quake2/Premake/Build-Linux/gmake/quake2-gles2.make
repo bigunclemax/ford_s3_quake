@@ -24,7 +24,7 @@ ifeq ($(config),release)
   TARGETDIR     = ../../../Output/Targets/Linux-x86-32/Release/bin
   ALL_CFLAGS    += -O2
   ALL_LDFLAGS   += -L../../../Output/Targets/Linux-x86-32/Release/lib
-  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Release/lib/libZLib.a
+#  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Release/lib/libZLib.a
 endif
 
 ifeq ($(config),debug)
@@ -32,11 +32,11 @@ ifeq ($(config),debug)
   TARGETDIR     = ../../../Output/Targets/Linux-x86-32/Debug/bin
   ALL_CFLAGS    += -g
   ALL_LDFLAGS   += -L../../../Output/Targets/Linux-x86-32/Debug/lib
-  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Debug/lib/libZLib.a
+#  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Debug/lib/libZLib.a
 endif
 
 TARGET        = $(TARGETDIR)/quake2-gles2
-DEFINES       += -DNOUNCRYPT -D_GNU_SOURCE=1 -DEGLW_GLES2 -DARCH=\"arm\" -DOSTYPE=\"Qnx\" -DZIP
+DEFINES       += -DNOUNCRYPT -D_GNU_SOURCE=1 -DEGLW_GLES2 -DARCH=\"arm\" -DOSTYPE=\"Qnx\" #-DZIP
 INCLUDES      += -I../../../../../Engine/External/include -I../../../Sources -I../../../../../Engine/Sources/Compatibility -I../../../../../Engine/Sources/Compatibility/OpenGLES/Includes
 ALL_CPPFLAGS  += $(CPPFLAGS) -MMD -MP $(DEFINES) $(INCLUDES)
 ALL_CFLAGS    += $(CFLAGS) $(ALL_CPPFLAGS) $(ARCH) -ffast-math -Wall -Wextra   -Wno-unused-function -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-switch -Wno-missing-field-initializers -fPIC -fvisibility=hidden
@@ -137,7 +137,6 @@ OBJECTS := \
 	$(OBJDIR)/rand.o \
 	$(OBJDIR)/shared.o \
 	$(OBJDIR)/ioapi.o \
-	$(OBJDIR)/unzip.o \
 	$(OBJDIR)/sv_cmd.o \
 	$(OBJDIR)/sv_conless.o \
 	$(OBJDIR)/sv_entities.o \
