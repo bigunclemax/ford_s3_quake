@@ -7,9 +7,9 @@ ifndef verbose
   SILENT = @
 endif
 
-CC = gcc
-CXX = g++
-AR = ar
+CC = $(CROSS_COMPILE)gcc
+CXX = $(CROSS_COMPILE)g++
+AR = $(CROSS_COMPILE)ar
 
 ifndef RESCOMP
   ifdef WINDRES
@@ -20,48 +20,43 @@ ifndef RESCOMP
 endif
 
 ifeq ($(config),release)
-  OBJDIR     = ../../../Output/Targets/Linux-x86-32/Release/obj/quake2-gles2
-  TARGETDIR  = ../../../Output/Targets/Linux-x86-32/Release/bin
-  TARGET     = $(TARGETDIR)/quake2-gles2
-  DEFINES   += -DARCH=\"i386\" -DOSTYPE=\"Linux\" -DNOUNCRYPT -DZIP -D_GNU_SOURCE=1 -DEGLW_GLES2
-  INCLUDES  += -I../../../../../Engine/External/include -I../../../Sources -I../../../../../Engine/Sources/Compatibility -I../../../../../Engine/Sources/Compatibility/OpenGLES/Includes
-  ALL_CPPFLAGS  += $(CPPFLAGS) -MMD -MP $(DEFINES) $(INCLUDES)
-  ALL_CFLAGS    += $(CFLAGS) $(ALL_CPPFLAGS) $(ARCH) -ffast-math -Wall -Wextra -O2 -std=c99 -Wno-unused-function -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-switch -Wno-missing-field-initializers -fPIC -fvisibility=hidden
-  ALL_CXXFLAGS  += $(CXXFLAGS) $(ALL_CFLAGS)
-  ALL_RESFLAGS  += $(RESFLAGS) $(DEFINES) $(INCLUDES)
-  ALL_LDFLAGS   += $(LDFLAGS) -L../../../Output/Targets/Linux-x86-32/Release/lib -L. -s
-  LDDEPS    += ../../../Output/Targets/Linux-x86-32/Release/lib/libZLib.a
-  LIBS      += $(LDDEPS) -lm -ldl -lGLESv2 -lEGL -lSDL2main -lSDL2 -lX11
-  LINKCMD    = $(CC) -o $(TARGET) $(OBJECTS) $(RESOURCES) $(ARCH) $(ALL_LDFLAGS) $(LIBS)
-  define PREBUILDCMDS
-  endef
-  define PRELINKCMDS
-  endef
-  define POSTBUILDCMDS
-  endef
+  OBJDIR        = ../../../Output/Targets/Linux-x86-32/Release/obj/quake2-gles2
+  TARGETDIR     = ../../../Output/Targets/Linux-x86-32/Release/bin
+  ALL_CFLAGS    += -O2
+  ALL_LDFLAGS   += -L../../../Output/Targets/Linux-x86-32/Release/lib
+  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Release/lib/libZLib.a
 endif
 
 ifeq ($(config),debug)
-  OBJDIR     = ../../../Output/Targets/Linux-x86-32/Debug/obj/quake2-gles2
-  TARGETDIR  = ../../../Output/Targets/Linux-x86-32/Debug/bin
-  TARGET     = $(TARGETDIR)/quake2-gles2
-  DEFINES   += -DARCH=\"i386\" -DOSTYPE=\"Linux\" -DNOUNCRYPT -DZIP -D_GNU_SOURCE=1 -DEGLW_GLES2
-  INCLUDES  += -I../../../../../Engine/External/include -I../../../Sources -I../../../../../Engine/Sources/Compatibility -I../../../../../Engine/Sources/Compatibility/OpenGLES/Includes
-  ALL_CPPFLAGS  += $(CPPFLAGS) -MMD -MP $(DEFINES) $(INCLUDES)
-  ALL_CFLAGS    += $(CFLAGS) $(ALL_CPPFLAGS) $(ARCH) -ffast-math -Wall -Wextra -g -std=c99 -Wno-unused-function -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-switch -Wno-missing-field-initializers -fPIC -fvisibility=hidden
-  ALL_CXXFLAGS  += $(CXXFLAGS) $(ALL_CFLAGS)
-  ALL_RESFLAGS  += $(RESFLAGS) $(DEFINES) $(INCLUDES)
-  ALL_LDFLAGS   += $(LDFLAGS) -L../../../Output/Targets/Linux-x86-32/Debug/lib -L.
-  LDDEPS    += ../../../Output/Targets/Linux-x86-32/Debug/lib/libZLib.a
-  LIBS      += $(LDDEPS) -lm -ldl -lGLESv2 -lEGL -lSDL2main -lSDL2 -lX11
-  LINKCMD    = $(CC) -o $(TARGET) $(OBJECTS) $(RESOURCES) $(ARCH) $(ALL_LDFLAGS) $(LIBS)
-  define PREBUILDCMDS
-  endef
-  define PRELINKCMDS
-  endef
-  define POSTBUILDCMDS
-  endef
+  OBJDIR        = ../../../Output/Targets/Linux-x86-32/Debug/obj/quake2-gles2
+  TARGETDIR     = ../../../Output/Targets/Linux-x86-32/Debug/bin
+  ALL_CFLAGS    += -g
+  ALL_LDFLAGS   += -L../../../Output/Targets/Linux-x86-32/Debug/lib
+  LDDEPS        += ../../../Output/Targets/Linux-x86-32/Debug/lib/libZLib.a
 endif
+
+TARGET        = $(TARGETDIR)/quake2-gles2
+DEFINES       += -DNOUNCRYPT -D_GNU_SOURCE=1 -DEGLW_GLES2 -DARCH=\"arm\" -DOSTYPE=\"Qnx\" -DZIP
+INCLUDES      += -I../../../../../Engine/External/include -I../../../Sources -I../../../../../Engine/Sources/Compatibility -I../../../../../Engine/Sources/Compatibility/OpenGLES/Includes
+ALL_CPPFLAGS  += $(CPPFLAGS) -MMD -MP $(DEFINES) $(INCLUDES)
+ALL_CFLAGS    += $(CFLAGS) $(ALL_CPPFLAGS) $(ARCH) -ffast-math -Wall -Wextra   -Wno-unused-function -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-switch -Wno-missing-field-initializers -fPIC -fvisibility=hidden
+ALL_CXXFLAGS  += $(CXXFLAGS) $(ALL_CFLAGS)
+ALL_LDFLAGS   += $(LDFLAGS) -L.
+ALL_RESFLAGS  += $(RESFLAGS) $(DEFINES) $(INCLUDES)
+
+LINKCMD       = $(CC) -o $(TARGET) $(OBJECTS) $(RESOURCES) $(ARCH) $(ALL_LDFLAGS) $(LIBS)
+LIBS          += $(LDDEPS) -lm -lGLESv2 -lEGL -lSDL2main -lSDL2 #-ldl -lX11
+LIBS          += -lsocket # QNX related
+
+ALL_CFLAGS    += -Wno-misleading-indentation -Wno-implicit-fallthrough
+ALL_LDFLAGS   += -Wl,--unresolved-symbols=ignore-in-shared-libs -fno-stack-protector -s
+
+define PREBUILDCMDS
+endef
+define PRELINKCMDS
+endef
+define POSTBUILDCMDS
+endef
 
 OBJECTS := \
 	$(OBJDIR)/memory_linux.o \
