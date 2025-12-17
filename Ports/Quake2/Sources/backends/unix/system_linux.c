@@ -39,7 +39,12 @@
 #include <fcntl.h>
 #include <sys/ipc.h>
 #include <sys/select.h>
+#if !defined(__QNX__)
 #include <sys/shm.h>
+#else
+#include <sys/procfs.h>
+#include <sys/dcmd_ip.h>
+#endif
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -57,6 +62,7 @@
 //--------------------------------------------------------------------------------
 // File system.
 //--------------------------------------------------------------------------------
+#if !defined(__QNX__)
 #define PATH_MAX 4096
 
 void Sys_GetExecutablePath(char * exePath, int maxLength)
@@ -79,7 +85,51 @@ void Sys_GetExecutablePath(char * exePath, int maxLength)
 		exePath[len] = '\0';
 	}
 }
+#else
+void Sys_GetExecutablePath(char *exePath, int maxLength)
+{
+	static struct {
+	    procfs_debuginfo info;
+	    char	     buff[PATH_MAX];
+	} name;
+	char resolved_path[PATH_MAX];
+	size_t len;
+	int fd;
 
+	if ((maxLength < 1) || (!exePath)) {
+		fprintf(stderr, "%s: -EINVAL\n", __func__);
+		return;
+	}
+
+	exePath[0] = '\0';
+
+	if ((fd = open("/proc/self/as", O_RDONLY)) == -1) {
+	    fprintf(stderr, "%s: can't open proc file\n", __func__);
+	    return;
+	}
+
+	if (devctl(fd, DCMD_PROC_MAPDEBUG_BASE, &name, sizeof(name), 0) != EOK) {
+	    fprintf(stderr, "%s: devctl error\n", __func__);
+	    return;
+	}
+
+	if (realpath(name.info.path, resolved_path) == NULL) {
+	    fprintf(stderr, "%s: realpath error: %s\n", __func__, strerror(errno));
+	    return;
+	}
+
+	len = strlen(resolved_path);
+
+	if (len > (unsigned)maxLength) {
+		len = (unsigned)maxLength;
+		resolved_path[len - 1] = '\0';
+	}
+
+	memcpy(exePath, resolved_path, len);
+
+	fprintf(stdout, "%s: exePath: '%s'\n", __func__, exePath);
+}
+#endif
 qboolean Sys_Mkdir(char *path)
 {
 	int error = mkdir(path, 0755);
