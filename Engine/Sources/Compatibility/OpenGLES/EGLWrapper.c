@@ -313,6 +313,8 @@ static EGLNativeWindowType eglwGetNativeWindow()
     nativeWindow=wmInfo.info.win.window;
     #elif defined(__unix__) && defined(SDL_VIDEO_DRIVER_X11)
     nativeWindow=wmInfo.info.x11.window;
+    #elif defined(SDL_VIDEO_DRIVER_QNX)
+    nativeWindow=wmInfo.info.qnx.window;
     #endif
 
     #endif
