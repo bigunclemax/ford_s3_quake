@@ -291,6 +291,29 @@ static int IN_TranslateSDLtoQ2Key(Sint32 keysym)
 	return key;
 }
 
+static void IN_HandleGamepadAdded(int device_index)
+{
+	const char *name;
+
+	if (!l_controller)
+		l_controller = SDL_GameControllerOpen(device_index);
+
+	if (!l_controller)
+		return;
+
+	name = SDL_GameControllerName(l_controller);
+
+	R_printf(PRINT_ALL, "Gamepad connected: %s\n", name);
+}
+
+static void IN_HandleGamepadRemoved(int device_index)
+{
+	SDL_GameControllerClose(l_controller);
+	l_controller = NULL;
+
+	R_printf(PRINT_ALL, "Gamepad disconnected\n");
+}
+
 bool IN_processEvent(SDL_Event *event)
 {
 	switch (event->type)
@@ -426,6 +449,16 @@ bool IN_processEvent(SDL_Event *event)
 		}
 		if (key >= 0)
 			Key_Event(key, down);
+	}
+	break;
+	case SDL_CONTROLLERDEVICEADDED:
+	{
+		IN_HandleGamepadAdded(event->cdevice.which);
+	}
+	break;
+	case SDL_CONTROLLERDEVICEREMOVED:
+	{
+		IN_HandleGamepadRemoved(event->cdevice.which);
 	}
 	break;
 	}
