@@ -90,7 +90,7 @@ void Sys_GetExecutablePath(char *exePath, int maxLength)
 {
 	static struct {
 	    procfs_debuginfo info;
-	    char	     buff[PATH_MAX];
+	    char buff[PATH_MAX];
 	} name;
 	char resolved_path[PATH_MAX];
 	size_t len;
@@ -104,18 +104,30 @@ void Sys_GetExecutablePath(char *exePath, int maxLength)
 	exePath[0] = '\0';
 
 	if ((fd = open("/proc/self/as", O_RDONLY)) == -1) {
-	    fprintf(stderr, "%s: can't open proc file\n", __func__);
-	    return;
+		fprintf(stderr, "%s: can't open proc file\n", __func__);
+		return;
 	}
 
 	if (devctl(fd, DCMD_PROC_MAPDEBUG_BASE, &name, sizeof(name), 0) != EOK) {
-	    fprintf(stderr, "%s: devctl error\n", __func__);
-	    return;
+		fprintf(stderr, "%s: devctl error\n", __func__);
+		return;
 	}
 
 	if (realpath(name.info.path, resolved_path) == NULL) {
-	    fprintf(stderr, "%s: realpath error: %s\n", __func__, strerror(errno));
-	    return;
+		if (name.info.path[0] != '/' && strlen(name.info.path) < PATH_MAX) {
+			char modified_path[PATH_MAX] = { '/' };
+
+			strcpy(modified_path + 1, name.info.path);
+
+			if (realpath(modified_path, resolved_path) == NULL) {
+				fprintf(stderr, "Failed to resolve path: %s and %s",
+					name.info.path, modified_path);
+				return;
+			}
+		} else {
+			fprintf(stderr, "Failed to resolve path: %s", name.info.path);
+			return;
+		}
 	}
 
 	len = strlen(resolved_path);
