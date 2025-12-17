@@ -29,7 +29,7 @@
 #include "client/refresh/r_private.h"
 #include "client/menu/menu.h"
 
-#if defined(__GCW_ZERO__)
+#if defined(__GCW_ZERO__) || defined(__QNX__)
 #define GL_MODE_FIXED
 #endif
 //#define GL_MODE_FIXED

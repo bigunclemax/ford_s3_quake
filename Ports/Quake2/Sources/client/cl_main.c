@@ -34,9 +34,9 @@ void CL_Reconnect_f();
 void CL_Connect_f();
 void CL_Rcon_f();
 void CL_CheckForResend();
-
+#if 0
 cvar_t *input_freelook;
-
+#endif
 cvar_t *adr0;
 cvar_t *adr1;
 cvar_t *adr2;

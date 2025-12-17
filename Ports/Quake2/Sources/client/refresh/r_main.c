@@ -115,9 +115,11 @@ cvar_t *r_subdivision;
 cvar_t *r_fullscreenflash;
 cvar_t *r_lightflash;
 
+#if 0
 cvar_t *gl_hudscale; /* named for consistency with R1Q2 */
 cvar_t *gl_consolescale;
 cvar_t *gl_menuscale;
+#endif
 
 //********************************************************************************
 // Global.
@@ -3265,7 +3267,7 @@ void R_View_setLightLevel()
 //********************************************************************************
 // Gamma.
 //********************************************************************************
-#if !defined(__GCW_ZERO__)
+#if !defined(__GCW_ZERO__) && !defined(__QNX__)
 #define HARDWARE_GAMMA_ENABLED
 #endif
 
@@ -3586,7 +3588,7 @@ static void R_NoTexture_Init()
 	}
 	r_notexture = R_LoadPic("***r_notexture***", (byte *)data, 8, 0, 8, 0, it_wall, 32);
 }
-
+#if HAS_ICON
 //********************************************************************************
 // Window.
 //********************************************************************************
@@ -3622,7 +3624,7 @@ static void R_Window_setIcon()
 
 	SDL_FreeSurface(icon);
 }
-
+#endif
 //--------------------------------------------------------------------------------
 // Mode.
 //--------------------------------------------------------------------------------
@@ -3839,7 +3841,9 @@ static bool R_Window_update(bool forceFlag)
 			R_printf(PRINT_ALL, "Creating a window with width=%i height=%i fullscreen=%i\n", creationWidth, creationHeight, fullscreen);
             if (!sdlwCreateWindow(windowName, creationWidth, creationHeight, flags))
             {
+		#if HAS_ICON
                 R_Window_setIcon();
+		#endif
 				#if defined(__RASPBERRY_PI__)
 				r_window_width->modified = false;
 				r_window_height->modified = false;
