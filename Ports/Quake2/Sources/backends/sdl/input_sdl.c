@@ -357,7 +357,7 @@ bool IN_processEvent(SDL_Event *event)
 		}
 		break;
 
-		#if !defined(__GCW_ZERO__)
+               #if (!defined(__GCW_ZERO__) && !defined(__QNX__))
 	case SDL_TEXTINPUT:
 		Char_Event(event->text.text[0], false);
 		break;
@@ -374,7 +374,7 @@ bool IN_processEvent(SDL_Event *event)
         }
 	}
 	break;
-
+#if 0
 	case SDL_JOYAXISMOTION:
 		break;
 	case SDL_JOYBUTTONDOWN:
@@ -397,7 +397,7 @@ bool IN_processEvent(SDL_Event *event)
 		Key_Event(K_GAMEPAD_UP, up);
 	}
 	break;
-
+#endif
 	case SDL_CONTROLLERAXISMOTION:
 		break;
 	case SDL_CONTROLLERBUTTONDOWN:
@@ -440,10 +440,11 @@ bool IN_processEvent(SDL_Event *event)
 void IN_Update()
 {
 	sdlwCheckEvents();
-
+#if 0
 	// Grab and ungrab the mouse if the  console or the menu is opened.
 	bool want_grab = (r_fullscreen->value || input_grab->value == 1 || (input_grab->value == 2 && mouse_windowed->value));
 	In_Grab(want_grab);
+#endif
 }
 
 static float ComputeStickValue(float stickValue)
@@ -629,9 +630,9 @@ void IN_Init()
 
 	SDL_StartTextInput();
 
-	if (!SDL_WasInit(SDL_INIT_JOYSTICK))
+	if (!SDL_WasInit(SDL_INIT_GAMECONTROLLER))
 	{
-		if (SDL_Init(SDL_INIT_JOYSTICK) == -1)
+		if (SDL_Init(SDL_INIT_GAMECONTROLLER) == -1)
 		{
 			R_printf(PRINT_ALL, "Couldn't init SDL l_joystick: %s.\n", SDL_GetError());
 		}
