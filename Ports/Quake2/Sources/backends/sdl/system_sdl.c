@@ -34,6 +34,13 @@ unsigned int sys_frame_time;
 static void *game_library = NULL;
 int curtime;
 
+
+char* _SDL_GetPrefPath(const char *org, const char *app) {
+	SDL_GetPrefPath("%s - not implemented. BinaryDir will be used\n", __func__);
+
+	return strdup(Sys_GetBinaryDir());
+}
+
 int Sys_Milliseconds()
 {
 	static int base;
@@ -161,7 +168,7 @@ char* Sys_GetHomeDir()
 	static char *homeDir = NULL;
 	if (homeDir == NULL)
 	{
-		homeDir = SDL_GetPrefPath(QUAKE2_TEAM_NAME, "Quake2");
+		homeDir = _SDL_GetPrefPath(QUAKE2_TEAM_NAME, "Quake2");
 
 		#ifdef _WIN32
 		while (1)
